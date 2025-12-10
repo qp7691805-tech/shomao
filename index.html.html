@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香茅原萃茶飲 | 線上點餐平台</title>
+    <style>
+        /* CSS 樣式設定 */
+        :root {
+            --primary-color: #558b2f;
+            --light-green: #e8f5e9;
+            --accent-color: #f57f17;
+            --text-color: #333;
+            --border-radius: 12px;
+        }
+        body { font-family: "微軟正黑體", sans-serif; margin: 0; padding: 0; background-color: #f9f9f9; color: var(--text-color); padding-bottom: 80px; }
+        nav { background-color: var(--primary-color); padding: 15px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        nav ul { list-style: none; padding: 0; margin: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }
+        nav a { color: white; text-decoration: none; font-weight: bold; font-size: 1rem; padding: 5px 10px; border-radius: 20px; transition: background 0.3s; }
+        nav a:hover { background-color: rgba(255,255,255,0.2); }
+        section { max-width: 800px; margin: 20px auto; background: white; padding: 25px; border-radius: var(--border-radius); box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; }
+        h2 { color: var(--primary-color); border-bottom: 2px solid var(--light-green); padding-bottom: 10px; margin-top: 0; display: flex; justify-content: space-between; align-items: center; }
+        h3.category-title { background-color: var(--primary-color); color: white; padding: 8px 15px; border-radius: 5px; margin-top: 30px; display: inline-block; }
+        .note-badge { font-size: 0.8rem; background: #eee; padding: 2px 6px; border-radius: 4px; color: #666; margin-left: 5px; }
+        
+        /* 菜單卡片與選項 */
+        .menu-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; margin-top: 15px; }
+        .drink-card { border: 1px solid #eee; border-radius: 8px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; background: white; }
+        .drink-card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: var(--primary-color); }
+        .drink-name { font-weight: bold; font-size: 1.1rem; color: #2c3e50; margin-bottom: 5px; }
+        .drink-note { font-size: 0.85rem; color: #888; margin-bottom: 10px; }
+        .price { color: var(--accent-color); font-weight: bold; font-size: 1.3rem; }
+        .option-group { margin: 10px 0; display: flex; gap: 5px; }
+        .option-group select { width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+        .toppings-area { margin: 10px 0; font-size: 0.9rem; background: #fff8e1; padding: 8px; border-radius: 6px; }
+        .toppings-area label { display: block; margin-bottom: 3px; cursor: pointer; }
+        .card-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; border-top: 1px dashed #eee; padding-top: 10px; }
+        .add-btn { background-color: var(--primary-color); color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; transition: background 0.2s; }
+        .add-btn:hover { background-color: #33691e; }
+        
+        /* 社群按鈕 */
+        .social-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+        .social-btn { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 6px; text-decoration: none; color: white; font-size: 0.9rem; font-weight: bold; }
+        .btn-fb { background-color: #1877F2; }
+        .btn-ig { background: linear-gradient(45deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d); }
+        .btn-threads { background-color: #000000; }
+        .btn-line { background-color: #00B900; }
+        
+        /* 表單與其他 */
+        .info-box { background: var(--light-green); padding: 15px; border-radius: 8px; border-left: 5px solid var(--primary-color); margin-bottom: 20px;}
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1; margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .submit-btn { width: 100%; padding: 15px; background-color: var(--accent-color); color: white; border: none; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer; }
+        .cart-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px dashed #ccc; }
+        .remove-btn { color: #d32f2f; background: none; border: none; cursor: pointer; text-decoration: underline; margin-left: 10px; }
+        .hidden { display: none; }
+        .announcement-item { border-left: 4px solid var(--accent-color); background: #fff3e0; padding: 10px 15px; margin-bottom: 10px; border-radius: 4px; position: relative; }
+        .delete-news-btn { position: absolute; top: 10px; right: 10px; background: #ffcdd2; color: #c62828; border: none; padding: 2px 8px; cursor: pointer; border-radius: 4px; }
+        
+        @media (max-width: 600px) { .form-row { flex-direction: column; gap: 0; } .option-group { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="#news">最新公告</a></li>
+            <li><a href="#info">訂購須知</a></li>
+            <li><a href="#menu">線上點餐</a></li>
+            <li><a href="#check-order">查詢訂單</a></li>
+            <li><a href="#admin">後台</a></li>
+        </ul>
+    </nav>
+
+    <section id="news">
+        <h2>📢 最新公告 <button onclick="adminAddNews()" style="font-size:0.8rem; background:#999; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">＋管理員新增</button></h2>
+        <div id="announcement-list">載入中...</div>
+    </section>
+
+    <section id="info">
+        <h2>📋 訂購須知 & 店家資訊</h2>
+        <div class="info-box">
+            <strong>🔗 社群與聯絡 (點擊前往)</strong>
+            <div class="social-links">
+                <a href="https://www.facebook.com/profile.php?id=61550939680384" target="_blank" class="social-btn btn-fb">Facebook</a>
+                <a href="https://www.instagram.com/shi._.mao?fbclid=IwY2xjawOmHf5leHRuA2FlbQIxMABicmlkETFJSEVJRFFLMEFnV2hmTlJ1c3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHqN3tMwwFA8kG9FY2HjPUHylDFi3r4jTNhHcNcXAjEIWUWt-_hAFNS3R0P_R_aem_b168H0s4ChooX4jfujsDqA" target="_blank" class="social-btn btn-ig">Instagram</a>
+                <a href="https://www.threads.com/@shi._.mao?xmt=AQF0IN1jwzyWhqmrtmtAEGjoZ1HRRvKmNfHGgLqfNJ7tkUs" target="_blank" class="social-btn btn-threads">Threads</a>
+                <a href="https://line.me/R/ti/p/@262tuzse?oat_content=url" target="_blank" class="social-btn btn-line">官方 LINE</a>
+            </div>
+            <div>📍 地址：台南市新市區華興街125號<br>📞 電話：0968-003-999</div>
+        </div>
+        <div class="info-box">
+            <strong>🕒 營業時間</strong><br>週一至週五：09:30 - 20:00<br>
+            <div style="margin-top:5px; border-top:1px dashed #999; padding-top:5px;">✅ 假日可預訂外送單 (若與市集不衝突也可接單)</div>
+        </div>
+        <div class="info-box">
+            <strong>🚗 外送門檻</strong><br>新市市區：$200 / 南科：$400 / 永康科工等：$500
+        </div>
+    </section>
+
+    <section id="check-order">
+        <h2>🔍 查詢訂單</h2>
+        <div style="background:#e3f2fd; padding:15px; border-radius:8px;">
+            <div class="form-row">
+                <input type="tel" id="check-phone" placeholder="電話號碼">
+                <input type="password" id="check-password" placeholder="訂單密碼">
+                <button onclick="checkMyOrder()" style="background:var(--primary-color); color:white; border:none; padding:10px; border-radius:4px; cursor:pointer;">查詢</button>
+            </div>
+        </div>
+        <div id="my-order-result"></div>
+    </section>
+
+    <section id="menu">
+        <h2>🥤 瀏覽菜單</h2>
+        <div id="menu-container">
+            <p style="text-align:center; color:red;">菜單載入中...如果看到這行字超過 3 秒，代表程式出錯，請重新整理。</p>
+        </div>
+    </section>
+
+    <section id="order-form">
+        <h2>📝 訂購資料</h2>
+        <div style="background:#f5f5f5; padding:15px; border-radius:8px; margin-bottom:20px;">
+            <h3>🛒 購物車</h3>
+            <div id="cart-list"><p style="text-align:center; color:#777;">尚未選擇飲品</p></div>
+        </div>
+        <div style="margin-bottom:15px;">
+            <label><input type="radio" name="orderType" value="自取" checked onclick="toggleAddress()"> 🏃 到店自取</label>
+            <label style="margin-left:20px;"><input type="radio" name="orderType" value="外送" onclick="toggleAddress()"> 🛵 店家外送</label>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>日期</label><input type="date" id="order-date"></div>
+            <div class="form-group"><label>時間</label><select id="order-time"></select></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>姓名*</label><input type="text" id="customer-name"></div>
+            <div class="form-group"><label>電話*</label><input type="tel" id="customer-phone"></div>
+        </div>
+        <div class="form-group"><label>密碼* (查詢用)</label><input type="text" id="order-pass-setup" placeholder="例: 1234"></div>
+        <div class="form-group hidden" id="address-group"><label>外送地址/哨口*</label><input type="text" id="customer-address"></div>
+        <div class="form-group">
+            <label style="cursor:pointer;"><input type="checkbox" id="receipt-check" style="transform: scale(1.3); margin-right:5px;"> 索取收據 (Need Receipt)</label>
+        </div>
+        <div class="form-group"><label>備註</label><textarea id="customer-note" rows="2"></textarea></div>
+        <div style="background:#fff8e1; border:2px solid var(--accent-color); color:var(--accent-color); padding:15px; text-align:center; font-weight:bold; font-size:1.2rem; margin-bottom:15px;">
+            共 <span id="final-count">0</span> 杯，總計：$<span id="final-total">0</span>
+        </div>
+        <button class="submit-btn" onclick="submitOrder()">確認送出訂單</button>
+    </section>
+
+    <section id="admin">
+        <h2>🔧 店家後台 <button onclick="clearOrders()" style="font-size:0.8rem; background:#666; color:white; border:none; padding:5px 10px; cursor:pointer;">清空資料</button></h2>
+        <div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; min-width:600px;"><tbody id="order-history-list"></tbody></table></div>
+    </section>
+
+    <script>
+        // ----------------------------------------------------
+        // 程式開始
+        // ----------------------------------------------------
+        const ADMIN_PASS = "guibu127";
+
+        // 菜單資料庫 (請勿刪除任何括號)
+        const menuData = [
+            { category: "原茶系", items: [ {name:"蘭香茉綠",price:30}, {name:"黃金烏龍",price:30}, {name:"淡香金萱",price:30}, {name:"翠玉青茶",price:30}, {name:"錫蘭紅茶",price:30}, {name:"伯爵紅茶",price:35}, {name:"思茅普洱茶",price:35}, {name:"淺焙鐵觀音",price:35}, {name:"荔枝紅茶",price:40} ] },
+            { category: "香茅原萃茶", items: [ {name:"香茅玉露茶",price:55,note:"※玉露最低甜度3分"}, {name:"香茅蘭香綠",price:40}, {name:"香茅黃金烏",price:40}, {name:"香茅金萱",price:40}, {name:"香茅翠玉青",price:40}, {name:"香茅錫蘭紅",price:40}, {name:"香茅伯爵紅",price:45}, {name:"香茅普洱茶",price:45}, {name:"香茅鐵觀音",price:45}, {name:"香茅荔枝紅",price:50} ] },
+            { category: "鮮奶茶系列", items: [ {name:"蘭香茉綠奶",price:50}, {name:"黃金烏龍奶",price:50}, {name:"錫蘭紅拿鐵",price:50}, {name:"伯爵紅拿鐵",price:55}, {name:"觀音拿鐵",price:55}, {name:"波霸鮮奶茶",price:55}, {name:"香茅烏龍拿鐵",price:60}, {name:"香茅錫蘭拿鐵",price:60}, {name:"香茅伯爵拿鐵",price:60}, {name:"香茅觀音拿鐵",price:60}, {name:"香茅泰奶",price:60} ] },
+            { category: "暖冬熱飲", note:"備註 M 16OZ", isHotCategory:true, items: [ {name:"桂圓紅棗茶",price:50}, {name:"黑糖薑母茶",price:50}, {name:"熱可可",price:50}, {name:"蜜香柚子茶",price:55}, {name:"抹茶拿鐵",price:55}, {name:"香茅桂棗茶",price:60}, {name:"香茅熱可可",price:60}, {name:"香茅泰奶",price:60}, {name:"桂圓紅棗奶",price:60}, {name:"黑糖老薑奶",price:60} ] },
+            { category: "無咖啡因", note:"備註 無果粒", items: [ {name:"玫瑰桃果茶",price:55}, {name:"澄香蘋果茶",price:55}, {name:"香茅玫桃果茶",price:55}, {name:"香茅蘋果茶",price:55} ] },
+            { category: "咖啡", note:"備註 16OZ 冷熱飲", items: [ {name:"冷萃咖啡",price:50}, {name:"香茅冷萃咖啡",price:55}, {name:"食茅拿鐵",price:60} ] },
+            { category: "下午茶點心", isFood:true, items: [ {name:"古早味控肉刈包",price:60}, {name:"香茅雞腿刈包",price:60}, {name:"醬香餅 (鹹-五辛素)",price:55}, {name:"醬餅 (甜-巧克力)",price:50}, {name:"醬餅 (甜-奶酥)",price:50}, {name:"醬餅 (甜-草莓)",price:50}, {name:"醬餅 (甜-花生巧克力)",price:50}, {name:"香茅茶葉蛋",price:13} ] }
+        ];
+
+        let cart = [];
+
+        // 初始化
+        window.onload = function() {
+            try {
+                // 如果這行 alert 出現，代表程式碼結構沒問題
+                // alert("程式載入成功！"); 
+                
+                renderMenu();
+                initTimeSelect();
+                renderAdminOrders();
+                renderAnnouncements();
+                
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('order-date').value = today;
+            } catch (error) {
+                alert("程式執行錯誤，請檢查程式碼：" + error.message);
+            }
+        };
+
+        // 渲染菜單
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            if(!container) return;
+            
+            let html = '';
+            menuData.forEach((cat, catIdx) => {
+                const noteHtml = cat.note ? `<span class="note-badge">${cat.note}</span>` : '';
+                html += `<h3 class="category-title">${cat.category} ${noteHtml}</h3><div class="menu-list">`;
+                
+                cat.items.forEach((item, itemIdx) => {
+                    let selectorsHtml = '';
+                    let toppingsHtml = '';
+                    
+                    if (!cat.isFood) {
+                        const sugarOpts = ['正常甜','半糖','三分糖','一分糖','無糖'].map(s=>`<option value="${s}">${s}</option>`).join('');
+                        let iceOptsArr = ['正常冰','半冰','微冰','去冰','常溫'];
+                        if(cat.isHotCategory) iceOptsArr.push('熱飲');
+                        const iceOpts = iceOptsArr.map(i=>`<option value="${i}">${i}</option>`).join('');
+                        
+                        selectorsHtml = `
+                            <div class="option-group">
+                                <select id="s-${catIdx}-${itemIdx}"><option value="" disabled selected>甜度</option>${sugarOpts}</select>
+                                <select id="i-${catIdx}-${itemIdx}"><option value="" disabled selected>冰度</option>${iceOpts}</select>
+                            </div>`;
+                        
+                        toppingsHtml = `
+                            <div class="toppings-area">
+                                <label><input type="checkbox" id="t-boba-${catIdx}-${itemIdx}"> 波霸 +$10</label>
+                                <label><input type="checkbox" id="t-coco-${catIdx}-${itemIdx}"> 椰果 +$10</label>
+                                <label><input type="checkbox" id="t-jelly-${catIdx}-${itemIdx}"> 香茅凍 +$10</label>
+                            </div>`;
+                    }
+
+                    html += `
+                        <div class="drink-card">
+                            <div>
+                                <div class="drink-name">${item.name}</div>
+                                ${item.note ? `<div class="drink-note">${item.note}</div>` : ''}
+                                ${selectorsHtml}
+                                ${toppingsHtml}
+                            </div>
+                            <div class="card-bottom">
+                                <div class="price">$${item.price}</div>
+                                <button class="add-btn" onclick="addToCart(${catIdx},${itemIdx})">＋加入</button>
+                            </div>
+                        </div>`;
+                });
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function addToCart(catIdx, itemIdx) {
+            const cat = menuData[catIdx];
+            const item = cat.items[itemIdx];
+            let details = "";
+            let finalPrice = item.price;
+
+            if (!cat.isFood) {
+                const s = document.getElementById(`s-${catIdx}-${itemIdx}`).value;
+                const i = document.getElementById(`i-${catIdx}-${itemIdx}`).value;
+
+                if (!s || !i) { alert("請選擇甜度與冰度！"); return; }
+                
+                let toppings = [];
+                if(document.getElementById(`t-boba-${catIdx}-${itemIdx}`).checked) { toppings.push("波霸"); finalPrice += 10; }
+                if(document.getElementById(`t-coco-${catIdx}-${itemIdx}`).checked) { toppings.push("椰果"); finalPrice += 10; }
+                if(document.getElementById(`t-jelly-${catIdx}-${itemIdx}`).checked) { toppings.push("香茅凍"); finalPrice += 10; }
+                
+                if(toppings.length > 0) details = `(${s}/${i} / 加${toppings.join('、')})`;
+                else details = `(${s}/${i})`;
+            }
+
+            cart.push({ name: item.name, price: finalPrice, details: details });
+            updateCartUI();
+        }
+
+        function removeFromCart(idx) { cart.splice(idx, 1); updateCartUI(); }
+        
+        function updateCartUI() {
+            const list = document.getElementById('cart-list');
+            const totalEl = document.getElementById('final-total');
+            const countEl = document.getElementById('final-count');
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #777;">尚未選擇飲品</p>';
+                totalEl.innerText = '0'; countEl.innerText = '0'; return;
+            }
+            let total = 0;
+            list.innerHTML = cart.map((item, idx) => {
+                total += item.price;
+                return `<div class="cart-item"><div><span style="font-weight:bold;">${item.name}</span><div class="cart-item-details">${item.details}</div></div><div style="display:flex;align-items:center;"><span style="font-weight:bold;margin-right:10px;">$${item.price}</span><button class="remove-btn" onclick="removeFromCart(${idx})">刪除</button></div></div>`;
+            }).join('');
+            totalEl.innerText = total; countEl.innerText = cart.length;
+        }
+
+        function submitOrder() {
+            if (cart.length === 0) return alert("購物車是空的！");
+            
+            const type = document.querySelector('input[name="orderType"]:checked').value;
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const addr = document.getElementById('customer-address').value.trim();
+            const pwd = document.getElementById('order-pass-setup').value.trim();
+            const receipt = document.getElementById('receipt-check').checked ? "需要" : "不需要";
+            
+            if (!name || !phone) return alert("❌ 請填寫「姓名」與「電話」！");
+            if (type === "外送" && !addr) return alert("❌ 外送請填寫「地址」！");
+            if (!pwd) return alert("請設定一組「訂單密碼」查詢用！");
+
+            const newOrder = {
+                id: Date.now(),
+                type: type,
+                datetime: `${document.getElementById('order-date').value} ${document.getElementById('order-time').value}`,
+                name: name,
+                phone: phone,
+                address: type==="外送"?addr:"無(自取)",
+                items: cart.map(i=>`${i.name}${i.details}`).join(', '),
+                note: document.getElementById('customer-note').value.trim() || "無",
+                receipt: receipt,
+                total: document.getElementById('final-total').innerText,
+                password: pwd,
+                status: "待確認"
+            };
+
+            let orders = JSON.parse(localStorage.getItem('teaOrders')) || [];
+            orders.push(newOrder);
+            localStorage.setItem('teaOrders', JSON.stringify(orders));
+
+            alert(`✅ 訂單已送出！\n\n您的密碼：${pwd}\n請記住密碼以便查詢！`);
+            cart = []; updateCartUI(); renderAdminOrders();
+            document.getElementById('receipt-check').checked = false;
+        }
+
+        // --- 輔助功能 ---
+        function initTimeSelect() {
+            const select = document.getElementById('order-time');
+            let start = 9*60+30, end = 20*60;
+            for(let t=start; t<=end; t+=30) {
+                const h = Math.floor(t/60).toString().padStart(2,'0');
+                const m = (t%60).toString().padStart(2,'0');
+                const opt = document.createElement('option');
+                opt.value = `${h}:${m}`; opt.text = `${h}:${m}`; select.appendChild(opt);
+            }
+        }
+        function toggleAddress() {
+            const isDelivery = document.querySelector('input[name="orderType"][value="外送"]').checked;
+            document.getElementById('address-group').classList.toggle('hidden', !isDelivery);
+        }
+
+        // --- 管理員 & 查詢 ---
+        function renderAnnouncements() {
+            const news = JSON.parse(localStorage.getItem('teaNews')) || [];
+            const container = document.getElementById('announcement-list');
+            if (news.length === 0) { container.innerHTML = '<p style="color:#666;">無最新公告。</p>'; return; }
+            container.innerHTML = news.map((n, i) => `<div class="announcement-item"><button class="delete-news-btn" onclick="adminDeleteNews(${i})">刪除</button><strong>${n.title}</strong><br>${n.content}<div class="announcement-date">${n.date}</div></div>`).join('');
+        }
+        function adminAddNews() {
+            if (prompt("密碼：") !== ADMIN_PASS) return alert("錯誤");
+            const t = prompt("標題"); if(!t) return;
+            const c = prompt("內容"); if(!c) return;
+            let news = JSON.parse(localStorage.getItem('teaNews')) || [];
+            news.unshift({title:t, content:c, date:new Date().toLocaleString()});
+            localStorage.setItem('teaNews', JSON.stringify(news));
+            renderAnnouncements();
+        }
+        function adminDeleteNews(i) {
+            if (prompt("密碼：") !== ADMIN_PASS) return alert("錯誤");
+            let news = JSON.parse(localStorage.getItem('teaNews')) || [];
+            news.splice(i, 1);
+            localStorage.setItem('teaNews', JSON.stringify(news));
+            renderAnnouncements();
+        }
+        function renderAdminOrders() {
+            const orders = JSON.parse(localStorage.getItem('teaOrders')) || [];
+            const tbody = document.getElementById('order-history-list');
+            if (orders.length === 0) { tbody.innerHTML = '<tr><td style="padding:10px;text-align:center;">無訂單</td></tr>'; return; }
+            tbody.innerHTML = orders.reverse().map(o => {
+                const btn = o.status==='已核准'?'':`<button onclick="adminApprove(${o.id})" style="background:var(--primary-color);color:white;border:none;padding:5px;">核准</button>`;
+                return `<tr style="border-bottom:1px solid #ddd;"><td style="padding:10px;"><span class="${o.status==='已核准'?'status-approved':'status-pending'}" style="color:white;padding:2px 5px;border-radius:4px;background:${o.status==='已核准'?'#2e7d32':'#757575'}">${o.status}</span><br>${o.datetime}<br><strong>${o.name}</strong> (${o.phone})<br>${o.type}${o.type==='外送'?' ('+o.address+')':''}<br><small>${o.items}</small><br><strong style="color:red">$${o.total}</strong> (收據:${o.receipt})<br>${btn}</td></tr>`;
+            }).join('');
+        }
+        function adminApprove(id) {
+            if (prompt("密碼：") !== ADMIN_PASS) return alert("錯誤");
+            let orders = JSON.parse(localStorage.getItem('teaOrders')) || [];
+            const idx = orders.findIndex(o => o.id === id);
+            if (idx !== -1) { orders[idx].status = "已核准"; localStorage.setItem('teaOrders', JSON.stringify(orders)); renderAdminOrders(); alert("已核准"); }
+        }
+        function clearOrders() {
+            if (prompt("密碼：") === ADMIN_PASS && confirm("確定清空？")) { localStorage.removeItem('teaOrders'); renderAdminOrders(); }
+        }
+        function checkMyOrder() {
+            const p = document.getElementById('check-phone').value;
+            const pwd = document.getElementById('check-password').value;
+            const res = document.getElementById('my-order-result');
+            const orders = JSON.parse(localStorage.getItem('teaOrders')) || [];
+            const my = orders.filter(o => o.phone === p && o.password === pwd);
+            if(my.length===0) { res.innerHTML = '查無資料'; return; }
+            res.innerHTML = my.reverse().map(o => `<div style="border:1px solid #ccc;padding:10px;margin-top:10px;background:white;">${o.datetime} <span style="font-weight:bold;color:${o.status==='已核准'?'green':'gray'}">${o.status}</span><br>${o.items}<br>總額 $${o.total} ${o.status!=='已核准'?`<button onclick="cancelOrder(${o.id})" style="color:red;">取消</button>`:''}</div>`).join('');
+        }
+        function cancelOrder(id) {
+            if(confirm("確定取消？")) {
+                let orders = JSON.parse(localStorage.getItem('teaOrders')) || [];
+                orders = orders.filter(o => o.id !== id);
+                localStorage.setItem('teaOrders', JSON.stringify(orders));
+                checkMyOrder(); renderAdminOrders();
+            }
+        }
+    </script>
+</body>
+</html>
